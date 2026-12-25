@@ -16,14 +16,15 @@ runs:
     - name: Install LLVM 21 and Clang
       shell: bash
       run: |
+        packages="clang-21 llvm-21 libc++-21-dev libc++abi-21-dev ninja-build"
         sudo apt-get update
-        sudo apt-get install -y wget software-properties-common gnupg python3-pip lsb-release
-
-        wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key | sudo apt-key add -
-        sudo add-apt-repository "deb https://apt.llvm.org/$(lsb_release -cs)/ llvm-toolchain-$(lsb_release -cs)-21 main"
-        sudo apt-get update
-
-        sudo apt-get install -y clang-21 llvm-21 libc++-21-dev libc++abi-21-dev ninja-build
+        if ! sudo apt-get install -y $packages; then
+          echo "Clang 21 is not in this Ubuntu archive; adding apt.llvm.org"
+          sudo apt-get install -y wget lsb-release
+          wget -qO /tmp/llvm.sh https://apt.llvm.org/llvm.sh
+          sudo bash /tmp/llvm.sh 21
+          sudo apt-get install -y $packages
+        fi
 
         sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-21 100
         sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-21 100
